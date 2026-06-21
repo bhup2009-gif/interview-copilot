@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Interview Copilot</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: #07090F;
+    color: #EEF2FF;
+    font-family: -apple-system, 'Inter', system-ui, sans-serif;
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: #0C1120;
+    border-bottom: 1px solid #151D2E;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+  .logo-icon { width: 32px; height: 32px; background: #2563EB; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .status { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #4B6080; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #1E2A3E; transition: all 0.3s; }
+  .dot.listening { background: #EF4444; box-shadow: 0 0 10px #EF4444; animation: blink 1s infinite; }
+  .dot.thinking { background: #F59E0B; box-shadow: 0 0 10px #F59E0B; animation: blink 0.6s infinite; }
+  .dot.ready { background: #10B981; box-shadow: 0 0 8px #10B981; }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  @keyframes ripple { 0%{transform:scale(1);opacity:0.5} 100%{transform:scale(2.4);opacity:0} }
+  @keyframes slideUp { from{transform:translateY(14px);opacity:0} to{transform:translateY(0);opacity:1} }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
+
+  /* MAIN */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 18px 32px;
+    gap: 22px;
+    max-width: 600px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* MIC AREA */
+  .mic-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .mic-ring {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 110px;
+    height: 110px;
+  }
+
+  .ripple1, .ripple2 {
+    position: absolute;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    border: 2px solid #EF4444;
+    display: none;
+  }
+  .ripple1 { animation: ripple 1.4s infinite; }
+  .ripple2 { animation: ripple 1.4s 0.55s infinite; }
+  .listening .ripple1, .listening .ripple2 { display: block; }
+
+  .mic-btn {
+    width: 88px; height: 88px;
+    border-radius: 50%;
+    border: none;
+    font-size: 36px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    transition: all 0.2s;
+    background: #2563EB;
+    box-shadow: 0 0 24px rgba(37,99,235,0.35);
+  }
+  .mic-btn.listening {
+    background: #EF4444;
+    box-shadow: 0 0 30px rgba(239,68,68,0.4);
+  }
+  .mic-btn.thinking {
+    background: #1E2A3E;
+    cursor: not-allowed;
+  }
+  .mic-btn:active { transform: scale(0.94); }
+
+  .mic-hint {
+    font-size: 13px;
+    color: #4B6080;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* TRANSCRIPT */
+  .transcript-box {
+    width: 100%;
+    background: #0F1520;
+    border: 1px solid #1E2A3E;
+    border-radius: 14px;
+    padding: 14px 16px;
+    min-height: 64px;
+    display: none;
+    animation: slideUp 0.25s ease;
+  }
+  .transcript-box.visible { display: block; }
+  .transcript-box.active { border-color: rgba(239,68,68,0.4); }
+  .transcript-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #3D5070;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .transcript-text {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #C8D8F0;
+  }
+  .interim { color: #3D5070; font-style: italic; }
+
+  /* THINKING */
+  .thinking-dots {
+    display: none;
+    gap: 8px;
+    justify-content: center;
+    padding: 10px 0;
+  }
+  .thinking-dots.visible { display: flex; }
+  .thinking-dots span {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #2563EB;
+    display: block;
+  }
+  .thinking-dots span:nth-child(1) { animation: bounce 0.8s 0s infinite; }
+  .thinking-dots span:nth-child(2) { animation: bounce 0.8s 0.15s infinite; }
+  .thinking-dots span:nth-child(3) { animation: bounce 0.8s 0.3s infinite; }
+
+  /* ERROR */
+  .error-box {
+    width: 100%;
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.25);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #FCA5A5;
+    display: none;
+    line-height: 1.6;
+  }
+  .error-box.visible { display: block; }
+
+  /* ANSWER */
+  .answer-box {
+    width: 100%;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    animation: slideUp 0.3s ease;
+  }
+  .answer-box.visible { display: flex; }
+
+  .opening {
+    font-size: 18px;
+    font-weight: 600;
+    color: #EEF2FF;
+    line-height: 1.55;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #151D2E;
+  }
+
+  .point {
+    display: flex;
+    gap: 12px;
+    padding: 13px 15px;
+    background: #0F1520;
+    border-left: 3px solid #2563EB;
+    border-radius: 0 10px 10px 0;
+    font-size: 14px;
+    line-height: 1.65;
+    animation: slideUp 0.3s ease both;
+  }
+  .point-num {
+    font-size: 10px;
+    font-weight: 700;
+    color: #2563EB;
+    min-width: 18px;
+    padding-top: 3px;
+    font-family: monospace;
+  }
+  .point-text { color: #B8CCE8; }
+  .point-text strong { color: #EEF2FF; font-weight: 600; }
+
+  .closing {
+    padding: 13px 15px;
+    background: rgba(16,185,129,0.07);
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 10px;
+    font-size: 14px;
+    color: #6EE7B7;
+    line-height: 1.6;
+    animation: slideUp 0.3s 0.35s ease both;
+  }
+
+  /* ACTIONS */
+  .actions {
+    display: none;
+    gap: 10px;
+    width: 100%;
+  }
+  .actions.visible { display: flex; }
+  .action-btn {
+    flex: 1;
+    padding: 12px 0;
+    border-radius: 10px;
+    border: 1px solid #1E2A3E;
+    background: transparent;
+    color: #4B6080;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .action-btn:active { background: #0F1520; color: #EEF2FF; }
+
+  /* IDLE */
+  .idle-hint {
+    text-align: center;
+    color: #2A3A52;
+    font-size: 13px;
+    line-height: 1.9;
+  }
+
+  /* PERMISSION */
+  .permission-box {
+    width: 100%;
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.25);
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 13px;
+    color: #FCA5A5;
+    line-height: 1.7;
+    display: none;
+  }
+  .permission-box.visible { display: block; }
+  .permission-box strong { color: #EEF2FF; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🎯</div>
+    Interview Copilot
+  </div>
+  <div class="status">
+    <div class="dot" id="dot"></div>
+    <span id="statusText">Ready</span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- MIC -->
+  <div class="mic-area">
+    <div class="mic-ring" id="micRing">
+      <div class="ripple1"></div>
+      <div class="ripple2"></div>
+      <button class="mic-btn" id="micBtn" onclick="handleMic()">🎤</button>
+    </div>
+    <div class="mic-hint" id="micHint">
+      Tap mic aur interviewer ka<br>question sunao
+    </div>
+  </div>
+
+  <!-- PERMISSION ERROR -->
+  <div class="permission-box" id="permBox">
+    🔒 <strong>Mic blocked!</strong><br>
+    Chrome address bar mein 🔒 click karo → Microphone → Allow → Page reload karo
+  </div>
+
+  <!-- TRANSCRIPT -->
+  <div class="transcript-box" id="transcriptBox">
+    <div class="transcript-label" id="transcriptLabel">Question</div>
+    <div class="transcript-text" id="transcriptText"></div>
+  </div>
+
+  <!-- THINKING -->
+  <div class="thinking-dots" id="thinkingDots">
+    <span></span><span></span><span></span>
+  </div>
+
+  <!-- ERROR -->
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- ANSWER -->
+  <div class="answer-box" id="answerBox"></div>
+
+  <!-- ACTIONS -->
+  <div class="actions" id="actions">
+    <button class="action-btn" onclick="resetAll()">🔄 New Question</button>
+    <button class="action-btn" id="copyBtn" onclick="copyAnswer()">📋 Copy</button>
+  </div>
+
+  <!-- IDLE HINT -->
+  <div class="idle-hint" id="idleHint">
+    2 seconds chup raho → auto answer aayega ⚡<br>
+    Ya mic dobara tap karo to stop
+  </div>
+
+</div>
+
+<script>
+  const SYSTEM_PROMPT = `You are an interview coach helping Bhupendra, a Senior Product Designer & UX Strategist with 7+ years of experience in enterprise SaaS. He has:
+- Advanced Certificate in AI-led UX & CX Innovation from IIT Delhi
+- Experience with Kyvos Insights (BI/analytics SaaS), Talkbar (AI conversational product), Gathr
+- Skills: Figma, design systems, AI-assisted UX, user research, CRO, prototyping
+- Worked on AI product design, semantic layer UX, data analytics dashboards
+
+When given an interview question, respond in this EXACT JSON format only:
+{
+  "opening": "A confident 1-sentence hook that directly answers the question",
+  "points": [
+    {"bold": "Key concept", "text": "explanation with real example from his background"},
+    {"bold": "Key concept", "text": "explanation with real example from his background"},
+    {"bold": "Key concept", "text": "explanation with real example from his background"}
+  ],
+  "closing": "A punchy 1-sentence closer that leaves an impression"
+}
+Rules:
+- First person as Bhupendra, conversational not robotic
+- Real examples: Kyvos, IIT Delhi cert, Figma, MidJourney, DALL-E, Galileo AI
+- Each point max 2 sentences, crisp and readable on screen
+- Max 3 points
+- No filler like "Great question" or "Absolutely"
+- ONLY valid JSON, no markdown, no extra text`;
+
+  let recognition = null;
+  let isListening = false;
+  let silenceTimer = null;
+  let finalText = "";
+  let currentAnswer = null;
+  let phase = "idle"; // idle | listening | thinking | answer
+
+  function setPhase(p) {
+    phase = p;
+    const dot = document.getElementById("dot");
+    const statusText = document.getElementById("statusText");
+    const micBtn = document.getElementById("micBtn");
+    const micRing = document.getElementById("micRing");
+    const micHint = document.getElementById("micHint");
+    const thinkingDots = document.getElementById("thinkingDots");
+    const answerBox = document.getElementById("answerBox");
+    const actions = document.getElementById("actions");
+    const idleHint = document.getElementById("idleHint");
+
+    // Reset classes
+    dot.className = "dot";
+    micBtn.className = "mic-btn";
+    micRing.className = "mic-ring";
+    thinkingDots.className = "thinking-dots";
+    answerBox.className = "answer-box";
+    actions.className = "actions";
+
+    if (p === "idle") {
+      statusText.textContent = "Ready";
+      micBtn.textContent = "🎤";
+      micHint.textContent = "Tap mic aur interviewer ka\nquestion sunao";
+      idleHint.style.display = "block";
+    } else if (p === "listening") {
+      dot.classList.add("listening");
+      statusText.textContent = "Listening...";
+      micBtn.classList.add("listening");
+      micBtn.textContent = "⏹";
+      micRing.classList.add("listening");
+      micHint.textContent = "Bol do... 2s baad auto answer";
+      idleHint.style.display = "none";
+    } else if (p === "thinking") {
+      dot.classList.add("thinking");
+      statusText.textContent = "Generating...";
+      micBtn.classList.add("thinking");
+      micBtn.textContent = "⏳";
+      micHint.textContent = "Answer aa raha hai...";
+      thinkingDots.classList.add("visible");
+      idleHint.style.display = "none";
+    } else if (p === "answer") {
+      dot.classList.add("ready");
+      statusText.textContent = "Answer ready";
+      micBtn.textContent = "🎤";
+      micHint.textContent = "Tap for next question";
+      answerBox.classList.add("visible");
+      actions.classList.add("visible");
+      idleHint.style.display = "none";
+    }
+  }
+
+  function showTranscript(final, interim, active) {
+    const box = document.getElementById("transcriptBox");
+    const label = document.getElementById("transcriptLabel");
+    const text = document.getElementById("transcriptText");
+
+    if (!final && !interim && !active) { box.className = "transcript-box"; return; }
+
+    box.className = "transcript-box visible" + (active ? " active" : "");
+    label.textContent = active ? "🔴 Hearing..." : "Question";
+    text.innerHTML = (final ? `<span>${final} </span>` : "") +
+      (interim ? `<span class="interim">${interim}</span>` : "") +
+      (!final && !interim && active ? `<span class="interim">Sunne ke liye tayar...</span>` : "");
+  }
+
+  function handleMic() {
+    if (phase === "thinking") return;
+    if (phase === "listening") {
+      stopAndAnswer();
+    } else {
+      startListening();
+    }
+  }
+
+  function startListening() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      showError("Speech Recognition Chrome mein hi kaam karta hai. Chrome use karo.");
+      return;
+    }
+
+    // Clean up
+    if (recognition) { try { recognition.abort(); } catch(_){} recognition = null; }
+    if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; }
+    finalText = "";
+    currentAnswer = null;
+
+    document.getElementById("errorBox").className = "error-box";
+    document.getElementById("permBox").className = "permission-box";
+    document.getElementById("answerBox").innerHTML = "";
+
+    setPhase("listening");
+    showTranscript("", "", true);
+
+    recognition = new SR();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = "en-US";
+    recognition.maxAlternatives = 1;
+    isListening = true;
+
+    recognition.onresult = (e) => {
+      if (silenceTimer) clearTimeout(silenceTimer);
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalText += e.results[i][0].transcript + " ";
+        else interim = e.results[i][0].transcript;
+      }
+      showTranscript(finalText.trim(), interim, true);
+
+      // 2s silence → auto trigger
+      silenceTimer = setTimeout(() => {
+        if (finalText.trim().length > 3) stopAndAnswer();
+      }, 2000);
+    };
+
+    recognition.onerror = (e) => {
+      isListening = false;
+      if (e.error === "not-allowed" || e.error === "permission-denied") {
+        document.getElementById("permBox").className = "permission-box visible";
+        setPhase("idle");
+        showTranscript("","",false);
+      } else if (e.error !== "no-speech" && e.error !== "aborted") {
+        showError("Mic error: " + e.error + ". Try again.");
+        setPhase("idle");
+      }
+    };
+
+    recognition.onend = () => { isListening = false; };
+
+    try { recognition.start(); } catch(_) { setPhase("idle"); }
+  }
+
+  function stopAndAnswer() {
+    if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; }
+    isListening = false;
+    if (recognition) { try { recognition.stop(); } catch(_){} recognition = null; }
+
+    const q = finalText.trim();
+    showTranscript(q, "", false);
+
+    if (q.length > 3) {
+      setPhase("thinking");
+      getAnswer(q);
+    } else {
+      setPhase("idle");
+    }
+  }
+
+  async function getAnswer(q) {
+    try {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-6",
+          max_tokens: 800,
+          system: SYSTEM_PROMPT,
+          messages: [{ role: "user", content: q }]
+        })
+      });
+
+      const data = await res.json();
+      const raw = data.content?.[0]?.text || "";
+      const parsed = JSON.parse(raw.replace(/```json|```/g, "").trim());
+      currentAnswer = parsed;
+      renderAnswer(parsed);
+      setPhase("answer");
+
+    } catch(e) {
+      showError("Answer generate nahi hua. Dobara mic tap karo.");
+      setPhase("idle");
+    }
+  }
+
+  function renderAnswer(a) {
+    let html = `<div class="opening">${a.opening || ""}</div>`;
+    (a.points || []).forEach((p, i) => {
+      html += `<div class="point" style="animation-delay:${i*0.1}s">
+        <span class="point-num">${String(i+1).padStart(2,"0")}</span>
+        <span class="point-text"><strong>${p.bold}</strong> — ${p.text}</span>
+      </div>`;
+    });
+    if (a.closing) {
+      html += `<div class="closing">💬 ${a.closing}</div>`;
+    }
+    document.getElementById("answerBox").innerHTML = html;
+  }
+
+  function resetAll() {
+    if (recognition) { try { recognition.abort(); } catch(_){} recognition = null; }
+    if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; }
+    finalText = "";
+    currentAnswer = null;
+    isListening = false;
+
+    document.getElementById("answerBox").innerHTML = "";
+    document.getElementById("errorBox").className = "error-box";
+    document.getElementById("permBox").className = "permission-box";
+    showTranscript("","",false);
+    setPhase("idle");
+  }
+
+  function copyAnswer() {
+    if (!currentAnswer) return;
+    let t = currentAnswer.opening + "\n\n";
+    (currentAnswer.points || []).forEach(p => { t += `• ${p.bold}: ${p.text}\n`; });
+    if (currentAnswer.closing) t += "\n" + currentAnswer.closing;
+    navigator.clipboard.writeText(t).then(() => {
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "✓ Copied!";
+      setTimeout(() => btn.textContent = "📋 Copy", 2000);
+    }).catch(() => {
+      // Fallback for older mobile browsers
+      const ta = document.createElement("textarea");
+      ta.value = t;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "✓ Copied!";
+      setTimeout(() => btn.textContent = "📋 Copy", 2000);
+    });
+  }
+
+  function showError(msg) {
+    const box = document.getElementById("errorBox");
+    box.textContent = "⚠️ " + msg;
+    box.className = "error-box visible";
+  }
+
+  // Init
+  setPhase("idle");
+</script>
+</body>
+</html>
