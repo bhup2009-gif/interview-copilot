@@ -6,25 +6,8 @@
 <title>Interview Copilot</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body {
- background: #07090F;
- color: #EEF2FF;
- font-family: -apple-system, 'Inter', system-ui, sans-serif;
- min-height: 100vh;
- display: flex;
- flex-direction: column;
-}
-.header {
- display: flex;
- align-items: center;
- justify-content: space-between;
- padding: 14px 18px;
- background: #0C1120;
- border-bottom: 1px solid #151D2E;
- position: sticky;
- top: 0;
- z-index: 10;
-}
+body { background: #07090F; color: #EEF2FF; font-family: -apple-system, 'Inter', system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+.header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: #0C1120; border-bottom: 1px solid #151D2E; position: sticky; top: 0; z-index: 10; }
 .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
 .logo-icon { width: 32px; height: 32px; background: #2563EB; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
 .status { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #4B6080; }
@@ -33,78 +16,33 @@ body {
 .dot.thinking { background: #F59E0B; box-shadow: 0 0 10px #F59E0B; animation: blink 0.6s infinite; }
 .dot.ready { background: #10B981; box-shadow: 0 0 8px #10B981; }
 @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
-@keyframes ripple { 0%{transform:scale (1);opacity:0.5} 100%{transform:scale (2.4);opacity:0} }
-@keyframes slideUp { from{transform:translateY (14px);opacity:0} to{transform:translateY (0);opacity:1} }
-@keyframes bounce { 0%,100%{transform:translateY (0) } 50%{transform:translateY (-9px) } }
-.main {
- flex: 1;
- display: flex;
- flex-direction: column;
- align-items: center;
- padding: 28px 18px 40px;
- gap: 20px;
- max-width: 600px;
- margin: 0 auto;
- width: 100%;
-}
+@keyframes ripple { 0%{transform:scale(1);opacity:0.5} 100%{transform:scale(2.4);opacity:0} }
+@keyframes slideUp { from{transform:translateY(14px);opacity:0} to{transform:translateY(0);opacity:1} }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
+.main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 28px 18px 40px; gap: 20px; max-width: 600px; margin: 0 auto; width: 100%; }
 .mic-area { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.mic-ring {
- position: relative;
- display: flex;
- align-items: center;
- justify-content: center;
- width: 110px;
- height: 110px;
-}
-.ripple1, .ripple2 {
- position: absolute;
- width: 100px; height: 100px;
- border-radius: 50%;
- border: 2px solid #EF4444;
- display: none;
-}
+.mic-ring { position: relative; display: flex; align-items: center; justify-content: center; width: 110px; height: 110px; }
+.ripple1, .ripple2 { position: absolute; width: 100px; height: 100px; border-radius: 50%; border: 2px solid #EF4444; display: none; }
 .ripple1 { animation: ripple 1.4s infinite; }
 .ripple2 { animation: ripple 1.4s 0.55s infinite; }
 .show-ripple .ripple1, .show-ripple .ripple2 { display: block; }
-.mic-btn {
- width: 88px; height: 88px;
- border-radius: 50%;
- border: none;
- font-size: 36px;
- cursor: pointer;
- display: flex;
- align-items: center;
- justify-content: center;
- position: relative;
- z-index: 1;
- transition: all 0.2s;
- background: #2563EB;
- box-shadow: 0 0 24px rgba (37,99,235,0.35);
-}
-.mic-btn.listening { background: #EF4444; box-shadow: 0 0 30px rgba (239,68,68,0.4); }
+.mic-btn { width: 88px; height: 88px; border-radius: 50%; border: none; font-size: 36px; cursor: pointer; display: flex; align-items: center; justify-content: center; position: relative; z-index: 1; transition: all 0.2s; background: #2563EB; box-shadow: 0 0 24px rgba(37,99,235,0.35); }
+.mic-btn.listening { background: #EF4444; box-shadow: 0 0 30px rgba(239,68,68,0.4); }
 .mic-btn.thinking { background: #1E2A3E; cursor: not-allowed; }
-.mic-btn:active { transform: scale (0.93); }
+.mic-btn:active { transform: scale(0.93); }
 .mic-hint { font-size: 13px; color: #4B6080; text-align: center; line-height: 1.5; }
-.transcript-box {
- width: 100%;
- background: #0F1520;
- border: 1px solid #1E2A3E;
- border-radius: 14px;
- padding: 14px 16px;
- min-height: 64px;
- display: none;
- animation: slideUp 0.25s ease;
-}
+.transcript-box { width: 100%; background: #0F1520; border: 1px solid #1E2A3E; border-radius: 14px; padding: 14px 16px; min-height: 64px; display: none; animation: slideUp 0.25s ease; }
 .transcript-box.visible { display: block; }
-.transcript-box.active { border-color: rgba (239,68,68,0.4); }
+.transcript-box.active { border-color: rgba(239,68,68,0.4); }
 .t-label { font-size: 10px; font-weight: 700; color: #3D5070; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; }
 .t-text { font-size: 15px; line-height: 1.6; color: #C8D8F0; }
 .interim { color: #3D5070; font-style: italic; }
 .thinking-dots { display: none; gap: 8px; justify-content: center; padding: 10px 0; }
 .thinking-dots.visible { display: flex; }
 .thinking-dots span { width: 10px; height: 10px; border-radius: 50%; background: #2563EB; display: block; }
-.thinking-dots span:nth-child (1) { animation: bounce 0.8s 0s infinite; }
-.thinking-dots span:nth-child (2) { animation: bounce 0.8s 0.15s infinite; } .thinking-dots span:nth-child(3) { animation: bounce 0.8s 0.3s infinite; }
+.thinking-dots span:nth-child(1) { animation: bounce 0.8s 0s infinite; }
+.thinking-dots span:nth-child(2) { animation: bounce 0.8s 0.15s infinite; }
+.thinking-dots span:nth-child(3) { animation: bounce 0.8s 0.3s infinite; }
 .error-box { width: 100%; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #FCA5A5; display: none; line-height: 1.6; }
 .error-box.visible { display: block; }
 .answer-box { width: 100%; display: none; flex-direction: column; gap: 12px; animation: slideUp 0.3s ease; }
@@ -125,7 +63,6 @@ body {
 </style>
 </head>
 <body>
-
 <div class="header">
   <div class="logo">
     <div class="logo-icon">🎯</div>
@@ -136,7 +73,6 @@ body {
     <span id="statusText">Ready</span>
   </div>
 </div>
-
 <div class="main">
   <div class="mic-area">
     <div class="mic-ring" id="micRing">
@@ -146,53 +82,36 @@ body {
     </div>
     <div class="mic-hint" id="micHint">Tap mic aur interviewer ka<br>question sunao</div>
   </div>
-
-  <div class="perm-box" id="permBox">
-    🔒 <strong>Mic blocked!</strong><br>
-    Chrome address bar mein 🔒 → Microphone → Allow → Reload
-  </div>
-
+  <div class="perm-box" id="permBox">🔒 <strong>Mic blocked!</strong><br>Chrome address bar mein 🔒 → Microphone → Allow → Reload</div>
   <div class="transcript-box" id="tBox">
     <div class="t-label" id="tLabel">Question</div>
     <div class="t-text" id="tText"></div>
   </div>
-
-  <div class="thinking-dots" id="thinkDots">
-    <span></span><span></span><span></span>
-  </div>
-
+  <div class="thinking-dots" id="thinkDots"><span></span><span></span><span></span></div>
   <div class="error-box" id="errBox"></div>
   <div class="answer-box" id="ansBox"></div>
-
   <div class="actions" id="actions">
     <button class="action-btn" onclick="resetAll()">🔄 New Question</button>
     <button class="action-btn" id="copyBtn" onclick="copyAnswer()">📋 Copy</button>
   </div>
-
-  <div class="idle-hint" id="idleHint">
-    2 seconds chup raho → auto answer ⚡<br>
-    Ya mic dobara tap karo to stop
-  </div>
+  <div class="idle-hint" id="idleHint">2 seconds chup raho → auto answer ⚡<br>Ya mic dobara tap karo to stop</div>
 </div>
-
 <script>
-// ============================================
-// PASTE YOUR API KEY BELOW (replace YOUR_API_KEY_HERE)
-const API_KEY = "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";
-// ============================================
+const GEMINI_KEY = "AIzaSyA69VpgtPiVTa3ir7S-6KbxsfVcqQvZvdY";
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`;
 
-const PROMPT = `You are an interview coach helping Bhupendra, a Senior Product Designer & UX Strategist with 7+ years in enterprise SaaS. Background:
+const PROMPT = `You are an interview coach helping Bhupendra, a Senior Product Designer & UX Strategist with 7+ years in enterprise SaaS.
+Background:
 - Advanced Certificate in AI-led UX & CX Innovation from IIT Delhi
 - Kyvos Insights (BI/analytics SaaS), Talkbar (AI conversational product), Gathr
 - Skills: Figma, design systems, AI-assisted UX, user research, CRO, prototyping
 
-Respond in this EXACT JSON only:
-{"opening":"confident 1-sentence hook","points":[{"bold":"concept","text":"example from his background"},{"bold":"concept","text":"example"},{"bold":"concept","text":"example"}],"closing":"punchy 1-sentence closer"}
+Respond in this EXACT JSON only (no markdown, no extra text):
+{"opening":"confident 1-sentence hook that directly answers","points":[{"bold":"concept","text":"real example from his background"},{"bold":"concept","text":"real example"},{"bold":"concept","text":"real example"}],"closing":"punchy 1-sentence closer"}
 
-Rules: first person as Bhupendra, conversational, real examples (Kyvos/IIT Delhi/Figma/AI tools), max 3 points, no filler words, ONLY valid JSON.`;
+Rules: first person as Bhupendra, conversational not robotic, real examples (Kyvos/IIT Delhi/Figma/AI tools), max 3 points, no filler words like Great question.`;
 
 let recog = null, isListening = false, silTimer = null, finalText = "", curAnswer = null;
-
 function ui(id) { return document.getElementById(id); }
 
 function setPhase(p) {
@@ -201,7 +120,6 @@ function setPhase(p) {
   ui("thinkDots").className = "thinking-dots";
   ui("ansBox").className = "answer-box";
   ui("actions").className = "actions";
-
   if (p === "idle") {
     st.textContent = "Ready"; btn.textContent = "🎤";
     ui("micHint").textContent = "Tap mic aur interviewer ka question sunao";
@@ -246,7 +164,7 @@ function handleMic() {
 
 function startListening() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { showErr("Chrome browser use karo — Speech Recognition support nahi hai."); return; }
+  if (!SR) { showErr("Chrome browser use karo."); return; }
   if (recog) { try { recog.abort(); } catch(_){} recog = null; }
   if (silTimer) { clearTimeout(silTimer); silTimer = null; }
   finalText = ""; curAnswer = null;
@@ -279,7 +197,6 @@ function startListening() {
     }
   };
   recog.onend = () => { isListening = false; };
-
   try { recog.start(); } catch(_) { setPhase("idle"); }
 }
 
@@ -295,30 +212,24 @@ function stopAndAnswer() {
 
 async function getAnswer(q) {
   try {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+    const res = await fetch(GEMINI_URL, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": API_KEY,
-        "anthropic-version": "2023-06-01",
-        "anthropic-dangerous-direct-browser-access": "true"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "claude-sonnet-4-6",
-        max_tokens: 800,
-        system: PROMPT,
-        messages: [{ role: "user", content: q }]
+        contents: [{ parts: [{ text: PROMPT + "\n\nInterview question: " + q }] }],
+        generationConfig: { temperature: 0.7, maxOutputTokens: 800 }
       })
     });
     const data = await res.json();
-    if (data.error) { showErr("API Error: " + data.error.message); setPhase("idle"); return; }
-    const raw = data.content?.[0]?.text || "";
-    const parsed = JSON.parse(raw.replace(/```json|```/g, "").trim());
+    if (data.error) { showErr("Error: " + data.error.message); setPhase("idle"); return; }
+    let raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    raw = raw.replace(/```json|```/g, "").trim();
+    const parsed = JSON.parse(raw);
     curAnswer = parsed;
     renderAnswer(parsed);
     setPhase("answer");
   } catch(e) {
-    showErr("Network error. Check internet aur try karo.");
+    showErr("Network error. Internet check karo aur try karo.");
     setPhase("idle");
   }
 }
@@ -371,4 +282,3 @@ setPhase("idle");
 </script>
 </body>
 </html>
-
